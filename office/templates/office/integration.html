@@ -1,0 +1,39 @@
+{% extends "office/base.html" %}
+{% block content %}
+<h3 class="mb-3">ربط n8n</h3>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm mb-3"><div class="card-header">1) رابط الـ Webhook</div><div class="card-body">
+      <p class="small text-muted">في n8n أنشئي workflow يبدأ بعقدة <b>Webhook</b> (طريقة POST)، وانسخي رابطه الإنتاجي (Production URL) هنا.</p>
+      <form method="post">{% csrf_token %}
+        {% for f in form %}<div class="mb-3"><label class="form-label">{{ f.label }}</label>{{ f }}
+          {% if f.help_text %}<div class="form-text">{{ f.help_text }}</div>{% endif %}
+          {% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+        <button class="btn btn-warning">حفظ</button></form>
+      <form method="post" action="{% url 'integration_test' %}" class="mt-2">{% csrf_token %}
+        <button class="btn btn-outline-secondary" {% if not integ.configured %}disabled{% endif %}>اختبار الاتصال</button></form>
+    </div></div>
+    <div class="card shadow-sm"><div class="card-header">2) المفتاح السري</div><div class="card-body">
+      <p class="small text-muted">يُستخدم لتوقيع كل رسالة بين البرنامج وn8n حتى لا يقبل أحد طلباً مزوّراً. <b>لا تشاركيه مع أحد.</b></p>
+      <input class="form-control num mb-2" readonly value="{{ integ.secret }}" onclick="this.select()">
+      <form method="post" action="{% url 'integration_regen' %}" onsubmit="return confirm('سيتوقف الربط حتى تحدّثي المفتاح في n8n. متأكدة؟')">{% csrf_token %}
+        <button class="btn btn-sm btn-outline-danger">توليد مفتاح جديد</button></form>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm"><div class="card-header">3) كيف يتكلم n8n مع البرنامج</div><div class="card-body small">
+      <p><b>البرنامج ← n8n:</b> عند إرسال حملة يرسل POST إلى الـ Webhook فيه <code>campaign</code> و<code>unit</code> و<code>recipients</code> (الاسم والجوال والرسالة الجاهزة) و<code>ad</code> للإعلانات، مع ترويسة <code>X-Signature</code>.</p>
+      <p><b>n8n ← البرنامج:</b> بعد التنفيذ يرسل POST موقّع (HMAC-SHA256 بالمفتاح السري على نص الطلب كما هو) إلى:</p>
+      <p class="mb-1">تسجيل عميل مهتم:</p><input class="form-control form-control-sm num mb-2" readonly value="{{ lead_url }}">
+      <pre class="bg-light p-2 num" style="direction:ltr;text-align:left">{"name": "...", "phone": "05...",
+ "source": "whatsapp|meta|snap|tiktok",
+ "message": "...", "unit_id": 3,
+ "campaign_id": 7}</pre>
+      <p class="mb-1">نتيجة الحملة:</p><input class="form-control form-control-sm num mb-2" readonly value="{{ result_url }}">
+      <pre class="bg-light p-2 num" style="direction:ltr;text-align:left">{"campaign_id": 7, "sent": 40,
+ "failed": 2, "note": "..."}</pre>
+      <p class="text-muted mb-0">الأرقام تُقبل بصيغة 05xxxxxxxx أو 9665xxxxxxxx. الأرقام غير السعودية تُتجاهل في الحملات.</p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

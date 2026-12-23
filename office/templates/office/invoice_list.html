@@ -1,0 +1,13 @@
+{% extends "office/base.html" %}
+{% load office_tags %}
+{% block content %}
+<h3 class="mb-3">الفواتير</h3>
+<div class="card shadow-sm"><table class="table table-hover mb-0">
+  <thead class="table-light"><tr><th>الرقم</th><th>التاريخ</th><th>العميل</th><th>قبل الضريبة</th><th>الضريبة</th><th>الإجمالي</th></tr></thead>
+  {% for i in object_list %}<tr><td><a href="{% url 'invoice_detail' i.pk %}">{{ i.number }}</a></td>
+    <td>{{ i.issued_at|date:"Y-m-d H:i" }}</td><td>{{ i.customer_name }}</td>
+    <td class="num">{{ i.subtotal|money }}</td><td class="num">{{ i.vat_amount|money }}</td><td class="num">{{ i.total|money }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">لا توجد فواتير</td></tr>{% endfor %}
+</table></div>
+{% include "office/pager.html" %}
+{% endblock %}

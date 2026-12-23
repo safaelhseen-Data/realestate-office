@@ -1,0 +1,13 @@
+{% extends "office/base.html" %}
+{% load office_tags %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>المبيعات</h3><a class="btn btn-warning" href="{% url 'sale_add' %}">+ عملية بيع</a></div>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-hover mb-0">
+  <thead class="table-light"><tr><th>التاريخ</th><th>الوحدة</th><th>المشتري</th><th>الوسيط</th><th>السعر</th><th>عمولة المكتب %</th></tr></thead>
+  {% for s in object_list %}<tr><td>{{ s.date|date:"Y-m-d" }}</td><td>{{ s.unit }}</td><td>{{ s.buyer }}</td>
+    <td>{{ s.agent|default:"—" }}</td><td class="num">{{ s.price|money }}</td><td>{{ s.office_rate }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">لا توجد مبيعات</td></tr>{% endfor %}
+</table></div></div>
+{% include "office/pager.html" %}
+{% endblock %}

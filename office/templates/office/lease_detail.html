@@ -1,0 +1,40 @@
+{% extends "office/base.html" %}
+{% load office_tags %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>عقد إيجار #{{ lease.pk }} <span class="badge text-bg-{{ lease.status|status_badge }}">{{ lease.get_status_display }}</span></h3>
+  <a class="btn btn-outline-secondary no-print" href="{% url 'lease_list' %}">رجوع</a></div>
+<div class="row g-3 mb-3">
+  <div class="col-md-6"><div class="card shadow-sm"><div class="card-body">
+    <p class="mb-1"><b>الوحدة:</b> {{ lease.unit }}</p>
+    <p class="mb-1"><b>المالك:</b> {{ lease.unit.property.owner }}</p>
+    <p class="mb-1"><b>المستأجر:</b> {{ lease.tenant }} {{ lease.tenant.phone }}</p>
+    <p class="mb-1"><b>الوسيط:</b> {{ lease.agent|default:"—" }}</p>
+    <p class="mb-0"><b>رقم العقد (إيجار):</b> {{ lease.contract_ref|default:"—" }}</p></div></div></div>
+  <div class="col-md-6"><div class="card shadow-sm"><div class="card-body">
+    <p class="mb-1"><b>المدة:</b> {{ lease.start_date|date:"Y-m-d" }} ← {{ lease.end_date|date:"Y-m-d" }} ({{ lease.months }} شهر)</p>
+    <p class="mb-1"><b>الإيجار السنوي:</b> <span class="num">{{ lease.annual_rent|money }}</span></p>
+    <p class="mb-1"><b>إجمالي المستحق:</b> <span class="num">{{ lease.total_due|money }}</span>
+      {% if lease.vat_applicable %}<span class="badge text-bg-info">شامل ضريبة 15%</span>{% endif %}</p>
+    <p class="mb-1"><b>المحصّل:</b> <span class="num">{{ lease.total_paid|money }}</span></p>
+    <p class="mb-0"><b>المتبقي:</b> <span class="num text-danger">{{ lease.balance|money }}</span></p></div></div></div>
+</div>
+<div class="card shadow-sm mb-3"><div class="card-header">جدول الدفعات</div>
+<table class="table mb-0 align-middle">
+  <thead class="table-light"><tr><th>#</th><th>الاستحقاق</th><th>المبلغ</th><th>الضريبة</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th class="no-print"></th></tr></thead>
+  {% for i in installments %}<tr>
+    <td>{{ i.number }}</td><td>{{ i.due_date|date:"Y-m-d" }}</td>
+    <td class="num">{{ i.amount|money }}</td><td class="num">{{ i.vat_amount|money }}</td>
+    <td class="num">{{ i.total_due|money }}</td><td class="num">{{ i.paid|money }}</td><td class="num">{{ i.remaining|money }}</td>
+    <td><span class="badge text-bg-{{ i.status|status_badge }}">{{ i.status_label }}</span></td>
+    <td class="no-print">
+      {% if lease.status == 'active' and i.remaining > 0 %}<a class="btn btn-sm btn-warning" href="{% url 'payment_add' i.pk %}">تحصيل</a>{% endif %}
+      {% for p in i.payments.all %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'receipt' p.pk %}">{{ p.receipt_no }}</a>{% endfor %}
+    </td></tr>{% endfor %}
+</table></div>
+{% if lease.status == 'active' %}
+<form method="post" action="{% url 'lease_close' lease.pk %}" class="no-print" onsubmit="return confirm('تأكيد؟ ستصبح الوحدة متاحة.')">{% csrf_token %}
+  <button name="status" value="ended" class="btn btn-outline-secondary">إنهاء العقد</button>
+  <button name="status" value="cancelled" class="btn btn-outline-danger">إلغاء العقد</button>
+</form>{% endif %}
+{% endblock %}

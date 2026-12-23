@@ -1,0 +1,48 @@
+{% extends "office/base.html" %}
+{% load office_tags %}
+{% block content %}
+<h3 class="mb-3">لوحة التحكم</h3>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card stat shadow-sm"><div class="card-body">
+    <div class="text-muted">المحصّل هذا الشهر</div><div class="fs-4 num">{{ collected|money }}</div></div></div></div>
+  <div class="col-md-3"><div class="card stat shadow-sm"><div class="card-body">
+    <div class="text-muted">متأخرات ({{ overdue_count }} دفعة)</div><div class="fs-4 text-danger num">{{ overdue_total|money }}</div></div></div></div>
+  <div class="col-md-3"><div class="card stat shadow-sm"><div class="card-body">
+    <div class="text-muted">مستحق خلال 30 يوماً</div><div class="fs-4 num">{{ upcoming_total|money }}</div></div></div></div>
+  <div class="col-md-3"><div class="card stat shadow-sm"><div class="card-body">
+    <div class="text-muted">مستحقات وسطاء غير مصروفة</div><div class="fs-4 num">{{ pending_agent|money }}</div></div></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card shadow-sm"><div class="card-body">
+    <div class="text-muted">عقود سارية</div><div class="fs-4">{{ active_leases }}</div></div></div></div>
+  <div class="col-md-3"><div class="card shadow-sm"><div class="card-body">
+    <div class="text-muted">وحدات متاحة</div><div class="fs-4">{{ unit_counts.available|default:0 }}</div></div></div></div>
+  <div class="col-md-3"><div class="card shadow-sm"><div class="card-body">
+    <div class="text-muted">وحدات مؤجرة</div><div class="fs-4">{{ unit_counts.rented|default:0 }}</div></div></div></div>
+  <div class="col-md-3"><div class="card shadow-sm"><div class="card-body">
+    <div class="text-muted">عمولات بدون فاتورة</div><div class="fs-4">{{ uninvoiced }}</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card shadow-sm"><div class="card-header bg-danger text-white">دفعات متأخرة</div>
+    <table class="table mb-0 table-sm">
+      {% for i in overdue %}<tr>
+        <td><a href="{% url 'lease_detail' i.lease_id %}">{{ i.lease.tenant }}</a><div class="small text-muted">{{ i.lease.unit }}</div></td>
+        <td>{{ i.due_date|date:"Y-m-d" }}</td><td class="num">{{ i.remaining|money }}</td>
+        <td><a class="btn btn-sm btn-warning" href="{% url 'payment_add' i.pk %}">تحصيل</a></td></tr>
+      {% empty %}<tr><td class="text-muted p-3">لا توجد متأخرات 👍</td></tr>{% endfor %}
+    </table></div></div>
+  <div class="col-lg-6"><div class="card shadow-sm"><div class="card-header">دفعات قادمة (30 يوماً)</div>
+    <table class="table mb-0 table-sm">
+      {% for i in upcoming %}<tr>
+        <td><a href="{% url 'lease_detail' i.lease_id %}">{{ i.lease.tenant }}</a><div class="small text-muted">{{ i.lease.unit }}</div></td>
+        <td>{{ i.due_date|date:"Y-m-d" }}</td><td class="num">{{ i.remaining|money }}</td></tr>
+      {% empty %}<tr><td class="text-muted p-3">لا توجد دفعات قادمة</td></tr>{% endfor %}
+    </table></div></div>
+  <div class="col-12"><div class="card shadow-sm"><div class="card-header">عقود تنتهي خلال 60 يوماً</div>
+    <table class="table mb-0 table-sm">
+      {% for l in expiring %}<tr><td><a href="{% url 'lease_detail' l.pk %}">{{ l.tenant }}</a></td>
+        <td>{{ l.unit }}</td><td>{{ l.end_date|date:"Y-m-d" }}</td></tr>
+      {% empty %}<tr><td class="text-muted p-3">لا توجد عقود قاربت على الانتهاء</td></tr>{% endfor %}
+    </table></div></div>
+</div>
+{% endblock %}

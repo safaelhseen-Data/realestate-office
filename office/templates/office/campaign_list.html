@@ -1,0 +1,16 @@
+{% extends "office/base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>الحملات الإعلانية</h3><a class="btn btn-warning" href="{% url 'campaign_add' %}">+ حملة جديدة</a></div>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+  <thead class="table-light"><tr><th>الحملة</th><th>النوع</th><th>القناة</th><th>المستلمون</th><th>عملاء مهتمون</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+  {% for c in object_list %}<tr>
+    <td><a href="{% url 'campaign_detail' c.pk %}">{{ c.name }}</a></td>
+    <td>{{ c.get_kind_display }}</td><td>{{ c.get_channel_display }}</td>
+    <td>{% if c.is_ad %}—{% else %}{{ c.recipients_count }}{% endif %}</td><td>{{ c.leads.count }}</td>
+    <td><span class="badge text-bg-{% if c.status == 'failed' %}danger{% elif c.status == 'done' %}success{% elif c.status == 'sent' %}primary{% else %}secondary{% endif %}">{{ c.get_status_display }}</span></td>
+    <td>{{ c.created|date:"Y-m-d" }}</td></tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">لا توجد حملات</td></tr>{% endfor %}
+</table></div></div>
+{% include "office/pager.html" %}
+{% endblock %}

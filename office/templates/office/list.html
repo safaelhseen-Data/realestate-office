@@ -1,0 +1,32 @@
+{% extends "office/base.html" %}
+{% load office_tags %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>{{ title }}</h3>
+  {% if can_add %}<a class="btn btn-warning" href="{% url prefix|add:'_add' %}">+ إضافة</a>{% endif %}
+</div>
+{% if searchable %}
+<form class="mb-3 no-print"><div class="input-group">
+  <input name="q" value="{{ q }}" class="form-control" placeholder="بحث...">
+  <button class="btn btn-outline-secondary">بحث</button></div></form>
+{% endif %}
+<div class="card shadow-sm"><div class="table-responsive">
+<table class="table table-hover mb-0 align-middle">
+  <thead class="table-light"><tr>
+    {% for label, path in columns %}<th>{{ label }}</th>{% endfor %}<th class="no-print"></th>
+  </tr></thead>
+  <tbody>
+  {% for obj in object_list %}
+    <tr>
+      {% for label, path in columns %}<td>{{ obj|cell:path }}</td>{% endfor %}
+      <td class="text-end no-print">
+        <a class="btn btn-sm btn-outline-primary" href="{% url prefix|add:'_edit' obj.pk %}">تعديل</a>
+        <a class="btn btn-sm btn-outline-danger" href="{% url prefix|add:'_delete' obj.pk %}">حذف</a>
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="{{ columns|length|add:1 }}" class="text-center text-muted py-4">لا توجد سجلات</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+{% include "office/pager.html" %}
+{% endblock %}

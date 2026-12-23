@@ -1,0 +1,22 @@
+{% extends "office/base.html" %}
+{% load office_tags %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>التقارير</h3>
+  <form class="d-flex gap-2 no-print"><input type="number" name="year" value="{{ year }}" class="form-control" style="width:110px"><button class="btn btn-outline-secondary">عرض</button></form></div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card shadow-sm"><div class="card-header">التحصيل الشهري - {{ year }}</div>
+    <table class="table table-sm mb-0">
+      {% for name, amt in monthly_rows %}<tr><td>{{ name }}</td><td class="num">{{ amt|money }}</td></tr>{% endfor %}
+      <tr class="fw-bold table-light"><td>الإجمالي</td><td class="num">{{ year_total|money }}</td></tr></table></div></div>
+  <div class="col-lg-6"><div class="card shadow-sm mb-3"><div class="card-header">إيرادات العمولات (قبل الضريبة)</div>
+    <table class="table table-sm mb-0">
+      <tr><td>عمولات المكتب</td><td class="num">{{ office_total|money }}</td></tr>
+      <tr><td>مستحقات الوسطاء</td><td class="num">{{ agent_total|money }}</td></tr>
+      <tr class="fw-bold table-light"><td>صافي المكتب</td><td class="num">{{ net_total|money }}</td></tr></table></div>
+    <div class="card shadow-sm"><div class="card-header">أداء الوسطاء</div>
+    <table class="table table-sm mb-0"><thead><tr><th>الوسيط</th><th>عدد الصفقات</th><th>المستحق</th><th>غير مصروف</th></tr></thead>
+      {% for a in agents %}<tr><td>{{ a.agent }}</td><td>{{ a.count }}</td><td class="num">{{ a.earned|money }}</td><td class="num">{{ a.unpaid|money }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-muted p-3">لا يوجد وسطاء</td></tr>{% endfor %}</table></div></div>
+</div>
+{% endblock %}

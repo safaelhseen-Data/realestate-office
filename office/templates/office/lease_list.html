@@ -1,0 +1,22 @@
+{% extends "office/base.html" %}
+{% load office_tags %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>عقود الإيجار</h3><a class="btn btn-warning" href="{% url 'lease_add' %}">+ عقد جديد</a></div>
+<div class="mb-3 no-print">
+  <a class="btn btn-sm btn-outline-secondary" href="?">الكل</a>
+  <a class="btn btn-sm btn-outline-success" href="?status=active">ساري</a>
+  <a class="btn btn-sm btn-outline-secondary" href="?status=ended">منتهي</a>
+  <a class="btn btn-sm btn-outline-dark" href="?status=cancelled">ملغي</a></div>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+  <thead class="table-light"><tr><th>#</th><th>الوحدة</th><th>المستأجر</th><th>البداية</th><th>النهاية</th>
+    <th>الإيجار السنوي</th><th>المتبقي</th><th>الحالة</th></tr></thead>
+  {% for l in object_list %}<tr>
+    <td><a href="{% url 'lease_detail' l.pk %}">{{ l.pk }}</a></td><td>{{ l.unit }}</td><td>{{ l.tenant }}</td>
+    <td>{{ l.start_date|date:"Y-m-d" }}</td><td>{{ l.end_date|date:"Y-m-d" }}</td>
+    <td class="num">{{ l.annual_rent|money }}</td><td class="num">{{ l.balance|money }}</td>
+    <td><span class="badge text-bg-{{ l.status|status_badge }}">{{ l.get_status_display }}</span></td></tr>
+  {% empty %}<tr><td colspan="8" class="text-center text-muted py-4">لا توجد عقود</td></tr>{% endfor %}
+</table></div></div>
+{% include "office/pager.html" %}
+{% endblock %}

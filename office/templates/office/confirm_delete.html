@@ -1,0 +1,9 @@
+{% extends "office/base.html" %}
+{% block content %}
+<h3>تأكيد الحذف</h3>
+<p>هل أنت متأكد من حذف «{{ object }}»؟</p>
+<form method="post">{% csrf_token %}
+  <button class="btn btn-danger">نعم، احذف</button>
+  <a class="btn btn-outline-secondary" href="{{ back }}">إلغاء</a>
+</form>
+{% endblock %}

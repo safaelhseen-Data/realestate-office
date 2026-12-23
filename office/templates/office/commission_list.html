@@ -1,0 +1,21 @@
+{% extends "office/base.html" %}
+{% load office_tags %}
+{% block content %}
+<h3 class="mb-3">العمولات</h3>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+  <thead class="table-light"><tr><th>البيان</th><th>الأساس</th><th>عمولة المكتب</th><th>الوسيط</th><th>مستحق الوسيط</th><th>صرف الوسيط</th><th>الفاتورة</th></tr></thead>
+  {% for c in object_list %}<tr>
+    <td>{{ c.description }}<div class="small text-muted">{{ c.get_kind_display }} · {{ c.customer_name }}</div></td>
+    <td class="num">{{ c.base_amount|money }}</td>
+    <td class="num">{{ c.office_amount|money }} <small class="text-muted">({{ c.office_rate }}%)</small></td>
+    <td>{{ c.agent|default:"—" }}</td><td class="num">{{ c.agent_amount|money }}</td>
+    <td>{% if not c.agent %}—{% elif c.agent_paid %}<span class="badge text-bg-success">{{ c.agent_paid_date|date:"Y-m-d" }}</span>
+      {% else %}<form method="post" action="{% url 'commission_pay_agent' c.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-success">تسجيل الصرف</button></form>{% endif %}</td>
+    <td>{% if c.invoice %}<a href="{% url 'invoice_detail' c.invoice.pk %}">{{ c.invoice.number }}</a>
+      {% else %}<form method="post" action="{% url 'invoice_issue' c.pk %}" class="d-flex gap-1">{% csrf_token %}
+        <input name="customer_vat" class="form-control form-control-sm" placeholder="رقم ضريبي (اختياري)" style="width:150px">
+        <button class="btn btn-sm btn-warning">إصدار</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">لا توجد عمولات</td></tr>{% endfor %}
+</table></div></div>
+{% include "office/pager.html" %}
+{% endblock %}
